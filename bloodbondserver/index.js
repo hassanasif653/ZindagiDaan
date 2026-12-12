@@ -913,19 +913,7 @@ app.delete("/organ-request/:id", verifyToken, async (req, res) => {
     if (request.requesterEmail !== req.user.email && !isAdmin) {
       return res.status(403).json({ message: "Forbidden" });
     }
- dbReady = run();
 
-app.get("/", (req, res) => {
-  res.send("BloodBond Backend Server is running!");
-});
-
-if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-  });
-}
-
-export default app;
     await organRequestCollection.deleteOne({ _id: new ObjectId(id) });
     res.json({ message: "Organ request deleted successfully" });
   } catch (error) {
@@ -1006,13 +994,16 @@ export default app;
   }
 }
 
-run().catch(console.dir);
+dbReady = run();
 
 app.get("/", (req, res) => {
   res.send("BloodBond Backend Server is running!");
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+}
+
+export default app;
