@@ -10,6 +10,11 @@ dotenv.config();
 const app = express();
 app.use(cors());
 app.use(express.json());
+let dbReady;
+app.use(async (req, res, next) => {
+  await dbReady;
+  next();
+});
 // chatbot code
 app.post("/chatbot", async (req, res) => {
   try {
@@ -67,7 +72,6 @@ const stripe = new Stripe(stripeSecretKey);
 
 const PORT = process.env.PORT || 3000;
 const DATABASE_URL = process.env.DATABASE_URL;
-console.log("ENV DATABASE_URL =", process.env.DATABASE_URL);
 // MongoDB Client
 const client = new MongoClient(DATABASE_URL);
 
@@ -909,7 +913,19 @@ app.delete("/organ-request/:id", verifyToken, async (req, res) => {
     if (request.requesterEmail !== req.user.email && !isAdmin) {
       return res.status(403).json({ message: "Forbidden" });
     }
- 
+ dbReady = run();
+
+app.get("/", (req, res) => {
+  res.send("BloodBond Backend Server is running!");
+});
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+}
+
+export default app;
     await organRequestCollection.deleteOne({ _id: new ObjectId(id) });
     res.json({ message: "Organ request deleted successfully" });
   } catch (error) {
